@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Product Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Categories</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'category_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Category
+        </a>
+    </div>
+</div>
+
+<div class="row">
+{% for category in categories %}
+{% if category.name != "Category1" and category.name != "Category2" %}  {# Replace with actual category names to remove #}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ category.name }}</h5>
+                <p class="card-text">{{ category.description|default:"No description available" }}</p>
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary">{{ category.product_count }} Products</span>
+                        <small class="text-muted">{{ category.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <div class="mt-2">
+                        <!-- Removed Manufacturing Date and Expiry Date as requested -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% empty %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-tags fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No categories found</h4>
+            <p class="text-muted">Create your first category to organize your products.</p>
+            <a href="{% url 'category_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add First Category
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

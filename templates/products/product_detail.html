@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Product Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ product.name }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{% url 'product_update' product.pk %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            <a href="{% url 'product_delete' product.pk %}" class="btn btn-outline-danger">
+                <i class="fas fa-trash me-2"></i>Delete
+            </a>
+        </div>
+        <a href="{% url 'product_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Products
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Product Image and Basic Info -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 300px; object-fit: cover;">
+            {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="fas fa-image fa-4x text-muted"></i>
+                </div>
+            {% endif %}
+            
+            <div class="card-body">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text">{{ product.description }}</p>
+                
+                <div class="row mb-2">
+                    <div class="col-6">
+                        <strong>SKU:</strong><br>
+                        <span class="text-muted">{{ product.sku }}</span>
+                    </div>
+                    <div class="col-6">
+                        <strong>Status:</strong><br>
+                        <span class="badge {% if product.status == 'active' %}bg-success{% elif product.status == 'inactive' %}bg-warning{% else %}bg-danger{% endif %}">
+                            {{ product.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-lg-8 mb-4">
+        <div class="row">
+            <!-- Pricing Information -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-dollar-sign me-2"></i>Pricing Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Selling Price:</strong><br>
+                                <span class="h4 text-success">${{ product.price }}</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>Cost Price:</strong><br>
+                                <span class="h5 text-muted">${{ product.cost_price }}</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-center">
+                            <strong>Profit Margin:</strong><br>
+                            <span class="h5 {% if product.profit_margin > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ product.profit_margin|floatformat:1 }}%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Information -->
+            <div class="col-md-6 mb-4">
+                <div class="card {% if product.is_low_stock %}border-danger{% endif %}">
+                    <div class="card-header {% if product.is_low_stock %}bg-danger text-white{% endif %}">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-warehouse me-2"></i>Stock Information
+                            {% if product.is_low_stock %}
+                                <i class="fas fa-exclamation-triangle ms-2"></i>
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Current Stock:</strong><br>
+                                <span class="h4 {% if product.is_low_stock %}text-danger{% else %}text-success{% endif %}">
+                                    {{ product.quantity_in_stock }}
+                                </span>
+                            </div>
+                            <div class="col-6">
+                                <strong>Minimum Level:</strong><br>
+                                <span class="h5 text-muted">{{ product.minimum_stock_level }}</span>
+                            </div>
+                        </div>
+                        {% if product.is_low_stock %}
+                        <div class="alert alert-danger mt-3 mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Low Stock Alert!</strong> This product is below minimum stock level.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category and Supplier -->
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-tags me-2"></i>Category
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>{{ product.category.name }}</h6>
+                        <p class="text-muted mb-0">{{ product.category.description }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-truck me-2"></i>Supplier
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>{{ product.supplier.name }}</h6>
+                        <p class="mb-1"><i class="fas fa-envelope me-2"></i>{{ product.supplier.email }}</p>
+                        <p class="mb-0"><i class="fas fa-phone me-2"></i>{{ product.supplier.phone }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Movement History -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Stock Movements
+                </h5>
+                <a href="{% url 'stock_movement_create' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus me-2"></i>Add Movement
+                </a>
+            </div>
+            <div class="card-body">
+                {% if stock_movements %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Reason</th>
+                                <th>User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in stock_movements %}
+                            <tr>
+                                <td>{{ movement.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <span class="badge {% if movement.movement_type == 'in' %}bg-success{% elif movement.movement_type == 'out' %}bg-danger{% else %}bg-warning{% endif %}">
+                                        {{ movement.get_movement_type_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if movement.movement_type == 'in' %}+{% elif movement.movement_type == 'out' %}-{% endif %}{{ movement.quantity }}
+                                </td>
+                                <td>{{ movement.reason }}</td>
+                                <td>{{ movement.created_by.username }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No stock movements recorded</h5>
+                    <p class="text-muted">Stock movements will appear here when you add or remove inventory.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Metadata -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row text-muted small">
+                    <div class="col-md-4">
+                        <strong>Created:</strong> {{ product.created_at|date:"M d, Y H:i" }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Last Updated:</strong> {{ product.updated_at|date:"M d, Y H:i" }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Created By:</strong> {{ product.created_by.username }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

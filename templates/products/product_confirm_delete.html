@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ product.name }} - Product Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Delete Product</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to delete the product <strong>"{{ product.name }}"</strong>?</p>
+                <p class="text-muted">This action cannot be undone. All associated stock movements will also be deleted.</p>
+                
+                <div class="alert alert-warning">
+                    <strong>Product Details:</strong><br>
+                    SKU: {{ product.sku }}<br>
+                    Category: {{ product.category.name }}<br>
+                    Current Stock: {{ product.quantity_in_stock }}
+                </div>
+
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger me-2">
+                        <i class="fas fa-trash me-2"></i>Yes, Delete
+                    </button>
+                </form>
+                <a href="{% url 'product_detail' product.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Cancel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

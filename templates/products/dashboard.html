@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Retail Product Management System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <div class="header-actions">
+        <a href="{% url 'product_create' %}" class="btn btn-primary">
+            <i>➕</i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>{{ total_products }}</h3>
+            <p>Total Products</p>
+        </div>
+        <div class="stat-icon">📦</div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-info">
+            <h3>{{ total_categories }}</h3>
+            <p>Categories</p>
+        </div>
+        <div class="stat-icon">🏷️</div>
+    </div>
+
+    <div class="stat-card info">
+        <div class="stat-info">
+            <h3>{{ total_suppliers }}</h3>
+            <p>Suppliers</p>
+        </div>
+        <div class="stat-icon">🚚</div>
+    </div>
+
+    <div class="stat-card warning">
+        <div class="stat-info">
+            <h3>{{ low_stock_products }}</h3>
+            <p>Low Stock Items</p>
+        </div>
+        <div class="stat-icon">⚠️</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <!-- Recent Products -->
+    <div class="card">
+        <div class="card-header">
+            <h3>🕒 Recent Products</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in recent_products %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                             style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                    {% else %}
+                                        <div style="width: 50px; height: 50px; background: #f3f4f6; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            📷
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ product.name }}</strong><br>
+                                        <small style="color: #6b7280;">{{ product.sku }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ product.category.name }}</td>
+                            <td>${{ product.price }}</td>
+                            <td>
+                                <span class="badge {% if product.is_low_stock %}badge-danger{% else %}badge-success{% endif %}">
+                                    {{ product.quantity_in_stock }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if product.status == 'active' %}badge-success{% elif product.status == 'inactive' %}badge-warning{% else %}badge-danger{% endif %}">
+                                    {{ product.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #6b7280;">No products found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Chart -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📊 Category Distribution</h3>
+        </div>
+        <div class="card-body">
+            <canvas id="categoryChart" width="300" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Low Stock Alert -->
+{% if low_stock_items %}
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header" style="background: var(--warning-color);">
+        <h3>⚠️ Low Stock Alert</h3>
+    </div>
+    <div class="card-body">
+        <div class="product-grid">
+            {% for product in low_stock_items %}
+            <div class="card" style="border-left: 4px solid var(--danger-color);">
+                <div class="card-body">
+                    <h4>{{ product.name }}</h4>
+                    <p style="color: #6b7280; margin: 10px 0;">{{ product.sku }}</p>
+                    <div style="margin: 15px 0;">
+                        <strong>Current Stock:</strong> {{ product.quantity_in_stock }}<br>
+                        <strong>Minimum Level:</strong> {{ product.minimum_stock_level }}
+                    </div>
+                    <a href="{% url 'product_detail' product.pk %}" class="btn btn-primary" style="font-size: 0.9rem; padding: 8px 16px;">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Category Distribution Chart
+const categoryData = {{ category_data|safe }};
+const ctx = document.getElementById('categoryChart').getContext('2d');
+
+const labels = categoryData.map(item => item.name);
+const data = categoryData.map(item => item.product_count);
+
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: data,
+            backgroundColor: [
+                '#6366f1',
+                '#8b5cf6',
+                '#10b981',
+                '#f59e0b',
+                '#ef4444',
+                '#06b6d4',
+                '#84cc16',
+                '#f97316'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 15,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
